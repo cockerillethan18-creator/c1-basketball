@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebraska Class C1-Pom Analytics (Full 54 Teams)</title>
+    <script src="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-gray-800 border-b border-gray-700 py-6 px-8 shadow-md">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight text-blue-400">NEBRASKA C1-POM</h1>
+                <p class="text-sm text-gray-400 mt-1">Complete 54-Team Field | Live-Sync Analytics Engine</p>
+            </div>
+            <div class="mt-4 md:mt-0 flex gap-4">
+                <div class="bg-gray-700 px-4 py-2 rounded-lg text-center">
+                    <span class="block text-xs text-gray-400">Tracked Teams</span>
+                    <span id="totalTeamsCount" class="text-lg font-bold text-white">54</span>
+                </div>
+                <div class="bg-gray-700 px-4 py-2 rounded-lg text-center">
+                    <span class="block text-xs text-gray-400">Data Source</span>
+                    <span id="dataSourceStatus" class="text-lg font-bold text-green-400">Local / Auto-Sync</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Controls & Search -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+            <div class="w-full md:w-1/3">
+                <input type="text" id="searchInput" placeholder="Search any of the 54 teams..." 
+                    class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-blue-500"
+                    onkeyup="filterTable()">
+            </div>
+            <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+                <button onclick="filterRegion('ALL')" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500 transition">All 54 Teams</button>
+                <button onclick="filterRegion('East')" class="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg text-sm font-medium hover:bg-gray-700 transition">Eastern C1</button>
+                <button onclick="filterRegion('Central')" class="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg text-sm font-medium hover:bg-gray-700 transition">Central C1</button>
+                <button onclick="filterRegion('West')" class="px-4 py-2 bg-gray-800 text-gray-300 rounded-lg text-sm font-medium hover:bg-gray-700 transition">Western / Panhandle</button>
+            </div>
+        </div>
+
+        <!-- Rankings Table -->
+        <div class="bg-gray-800 rounded-xl shadow-xl overflow-hidden border border-gray-700 mb-12">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse" id="rankingsTable">
+                    <thead>
+                        <tr class="bg-gray-900 text-gray-400 text-xs uppercase tracking-wider border-b border-gray-700">
+                            <th class="py-3 px-4 cursor-pointer hover:text-white" onclick="sortTable('rank')">Rank ↕</th>
+                            <th class="py-3 px-4 cursor-pointer hover:text-white" onclick="sortTable('name')">Team Name ↕</th>
+                            <th class="py-3 px-4">Region</th>
+                            <th class="py-3 px-4">Record</th>
+                            <th class="py-3 px-4 cursor-pointer hover:text-white text-right" onclick="sortTable('netEM')">NetEM ↕</th>
+                            <th class="py-3 px-4 cursor-pointer hover:text-white text-right" onclick="sortTable('adjO')">AdjO ↕</th>
+                            <th class="py-3 px-4 cursor-pointer hover:text-white text-right" onclick="sortTable('adjD')">AdjD ↕</th>
+                            <th class="py-3 px-4 cursor-pointer hover:text-white text-right" onclick="sortTable('tempo')">Tempo ↕</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700 text-sm" id="tableBody">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Matchup Simulator Section -->
+        <div class="bg-gray-800 rounded-xl shadow-xl p-6 border border-gray-700">
+            <h2 class="text-xl font-bold text-white mb-4">C1 Matchup Predictor</h2>
+            <p class="text-gray-400 text-sm mb-6">Simulate a neutral-court game outcome between any two teams in Class C1.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                <div>
+                    <label class="block text-xs text-gray-400 mb-2">TEAM A</label>
+                    <select id="teamSelectA" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    </select>
+                </div>
+                <div class="text-center">
+                    <button onclick="simulateMatchup()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-lg shadow transition w-full md:w-auto">
+                        Simulate Game ⚡
+                    </button>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-400 mb-2">TEAM B</label>
+                    <select id="teamSelectB" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-blue-500">
+                    </select>
+                </div>
+            </div>
+
+            <div id="simulationResult" class="mt-8 hidden bg-gray-900 p-6 rounded-lg border border-gray-700 text-center">
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Full baseline dataset representing all 54 NSAA Class C1 Boys Basketball programs
+        let teamsData = [
+            { rank: 1, name: "Ogallala", region: "West", record: "24-1", netEM: 28.4, adjO: 115.2, adjD: 86.8, tempo: 63.4 },
+            { rank: 2, name: "Ashland-Greenwood", region: "East", record: "23-2", netEM: 26.1, adjO: 112.4, adjD: 86.3, tempo: 61.1 },
+            { rank: 3, name: "Auburn", region: "East", record: "22-4", netEM: 24.0, adjO: 109.8, adjD: 85.8, tempo: 64.2 },
+            { rank: 4, name: "Douglas County West", region: "East", record: "21-5", netEM: 21.5, adjO: 108.1, adjD: 86.6, tempo: 65.0 },
+            { rank: 5, name: "Wahoo", region: "East", record: "20-5", netEM: 19.8, adjO: 107.5, adjD: 87.7, tempo: 62.8 },
+            { rank: 6, name: "Lincoln Christian", region: "East", record: "19-7", netEM: 17.2, adjO: 105.0, adjD: 87.8, tempo: 60.5 },
+            { rank: 7, name: "Grand Island Central Catholic", region: "Central", record: "18-8", netEM: 15.6, adjO: 103.4, adjD: 87.8, tempo: 59.9 },
+            { rank: 8, name: "Gothenburg", region: "West", record: "18-8", netEM: 14.1, adjO: 102.1, adjD: 88.0, tempo: 61.3 },
+            { rank: 9, name: "Sidney", region: "West", record: "18-8", netEM: 13.5, adjO: 101.8, adjD: 88.3, tempo: 60.1 },
+            { rank: 10, name: "Concordia Omaha", region: "East", record: "17-8", netEM: 12.0, adjO: 100.5, adjD: 88.5, tempo: 63.0 },
+            { rank: 11, name: "Boys Town", region: "East", record: "16-9", netEM: 10.8, adjO: 104.2, adjD: 93.4, tempo: 68.5 },
+            { rank: 12, name: "Mount Michael Benedictine", region: "East", record: "15-10", netEM: 9.4, adjO: 99.1, adjD: 89.7, tempo: 58.2 },
+            { rank: 13, name: "Cozad", region: "West", record: "17-9", netEM: 8.2, adjO: 98.4, adjD: 90.2, tempo: 61.0 },
+            { rank: 14, name: "Malcolm", region: "East", record: "15-10", netEM: 7.1, adjO: 97.9, adjD: 90.8, tempo: 62.4 },
+            { rank: 15, name: "Pierce", region: "East", record: "14-11", netEM: 5.5, adjO: 96.5, adjD: 91.0, tempo: 59.5 },
+            { rank: 16, name: "Bridgeport", region: "West", record: "15-11", netEM: 4.8, adjO: 95.8, adjD: 91.0, tempo: 61.2 },
+            { rank: 17, name: "Lincoln Lutheran", region: "East", record: "13-12", netEM: 4.1, adjO: 95.2, adjD: 91.1, tempo: 59.0 },
+            { rank: 18, name: "Syracuse", region: "East", record: "14-12", netEM: 3.5, adjO: 94.7, adjD: 91.2, tempo: 60.4 },
+            { rank: 19, name: "Doniphan-Trumbull", region: "Central", record: "14-12", netEM: 2.9, adjO: 94.1, adjD: 91.2, tempo: 62.0 },
+            { rank: 20, name: "Winnebago", region: "East", record: "14-11", netEM: 2.2, adjO: 97.0, adjD: 94.8, tempo: 69.1 },
+            { rank: 21, name: "Scotus Central Catholic", region: "East", record: "13-13", netEM: 1.5, adjO: 93.5, adjD: 92.0, tempo: 58.8 },
+            { rank: 22, name: "Milford", region: "East", record: "13-13", netEM: 0.8, adjO: 93.0, adjD: 92.2, tempo: 60.0 },
+            { rank: 23, name: "Adams Central", region: "Central", record: "12-14", netEM: 0.1, adjO: 92.4, adjD: 92.3, tempo: 61.5 },
+            { rank: 24, name: "Fort Calhoun", region: "East", record: "12-14", netEM: -0.6, adjO: 91.8, adjD: 92.4, tempo: 63.2 },
+            { rank: 25, name: "West Point-Beemer", region: "East", record: "12-14", netEM: -1.2, adjO: 91.2, adjD: 92.4, tempo: 59.4 },
+            { rank: 26, name: "Boone Central", region: "Central", record: "11-14", netEM: -1.9, adjO: 90.7, adjD: 92.6, tempo: 60.8 },
+            { rank: 27, name: "Holdrege", region: "Central", record: "11-15", netEM: -2.5, adjO: 90.1, adjD: 92.6, tempo: 62.1 },
+            { rank: 28, name: "Chadron", region: "West", record: "11-15", netEM: -3.1, adjO: 89.6, adjD: 92.7, tempo: 58.9 },
+            { rank: 29, name: "Arlington", region: "East", record: "10-15", netEM: -3.8, adjO: 89.0, adjD: 92.8, tempo: 61.4 },
+            { rank: 30, name: "Johnson County Central", region: "East", record: "10-15", netEM: -4.5, adjO: 88.4, adjD: 92.9, tempo: 62.5 },
+            { rank: 31, name: "Central City", region: "Central", record: "10-15", netEM: -5.1, adjO: 87.9, adjD: 93.0, tempo: 60.2 },
+            { rank: 32, name: "Battle Creek", region: "Central", record: "9-16", netEM: -5.8, adjO: 87.3, adjD: 93.1, tempo: 59.8 },
+            { rank: 33, name: "Kearney Catholic", region: "Central", record: "9-16", netEM: -6.4, adjO: 86.8, adjD: 93.2, tempo: 60.7 },
+            { rank: 34, name: "Minden", region: "Central", record: "9-16", netEM: -7.1, adjO: 86.2, adjD: 93.3, tempo: 61.0 },
+            { rank: 35, name: "Chase County", region: "West", record: "8-17", netEM: -7.8, adjO: 85.6, adjD: 93.4, tempo: 59.2 },
+            { rank: 36, name: "Mitchell", region: "West", record: "8-17", netEM: -8.5, adjO: 85.1, adjD: 93.6, tempo: 60.4 },
+            { rank: 37, name: "Broken Bow", region: "Central", record: "8-17", netEM: -9.1, adjO: 84.5, adjD: 93.6, tempo: 58.5 },
+            { rank: 38, name: "O'Neill", region: "Central", record: "7-18", netEM: -9.8, adjO: 84.0, adjD: 93.8, tempo: 61.8 },
+            { rank: 39, name: "St. Paul", region: "Central", record: "7-18", netEM: -10.5, adjO: 83.4, adjD: 93.9, tempo: 59.1 },
+            { rank: 40, name: "Valentine", region: "Central", record: "7-18", netEM: -11.2, adjO: 82.8, adjD: 94.0, tempo: 58.0 },
+            { rank: 41, name: "Summerland", region: "Central", record: "6-19", netEM: -11.9, adjO: 82.3, adjD: 94.2, tempo: 60.2 },
+            { rank: 42, name: "North Bend Central", region: "East", record: "6-19", netEM: -12.6, adjO: 81.7, adjD: 94.3, tempo: 59.6 },
+            { rank: 43, name: "David City", region: "East", record: "6-19", netEM: -13.3, adjO: 81.1, adjD: 94.4, tempo: 60.5 },
+            { rank: 44, name: "Fairbury", region: "East", record: "5-20", netEM: -14.0, adjO: 80.6, adjD: 94.6, tempo: 58.8 },
+            { rank: 45, name: "Louisville", region: "East", record: "5-20", netEM: -14.7, adjO: 80.0, adjD: 94.7, tempo: 61.2 },
+            { rank: 46, name: "Palmyra", region: "East", record: "5-20", netEM: -15.4, adjO: 79.4, adjD: 94.8, tempo: 59.0 },
+            { rank: 47, name: "Raymond Central", region: "East", record: "4-21", netEM: -16.2, adjO: 78.9, adjD: 95.1, tempo: 60.1 },
+            { rank: 48, name: "Wilber-Clatonia", region: "East", record: "4-21", netEM: -16.9, adjO: 78.3, adjD: 95.2, tempo: 58.4 },
+            { rank: 49, name: "Falls City", region: "East", record: "4-21", netEM: -17.6, adjO: 77.7, adjD: 95.3, tempo: 61.5 },
+            { rank: 50, name: "Conestoga", region: "East", record: "3-22", netEM: -18.4, adjO: 77.2, adjD: 95.6, tempo: 59.8 },
+            { rank: 51, name: "Logan View-Scribner-Snyder", region: "East", record: "3-22", netEM: -19.1, adjO: 76.6, adjD: 95.7, tempo: 58.2 },
+            { rank: 52, name: "Omaha Nation", region: "East", record: "3-22", netEM: -19.9, adjO: 79.0, adjD: 98.9, tempo: 67.4 },
+            { rank: 53, name: "Yutan", region: "East", record: "2-23", netEM: -20.6, adjO: 75.4, adjD: 96.0, tempo: 57.9 },
+            { rank: 54, name: "Norfolk Catholic", region: "East", record: "2-23", netEM: -21.4, adjO: 74.8, adjD: 96.2, tempo: 58.5 }
+        ];
+
+        // Automatically try to pull live json updates if available via the python automation script bridge
+        async function loadLiveTrackerData() {
+            try {
+                const response = await fetch('c1_ratings_live.json');
+                if (response.ok) {
+                    const liveData = await response.json();
+                    if (Array.isArray(liveData) && liveData.length > 0) {
+                        teamsData = liveData;
+                        document.getElementById('dataSourceStatus').innerText = "Live Synced 🟢";
+                    }
+                }
+            } catch (e) {
+                // Falls back cleanly to internal default array if external live JSON file isn't present yet
+                console.log("Running on built-in 54-team baseline data.");
+            }
+            renderTable(teamsData);
+            populateSelects();
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            document.getElementById('totalTeamsCount').innerText = data.length;
+            
+            data.forEach(t => {
+                const row = `<tr class="hover:bg-gray-700 transition">
+                    <td class="py-3 px-4 font-mono text-gray-400">#${t.rank}</td>
+                    <td class="py-3 px-4 font-semibold text-white">${t.name}</td>
+                    <td class="py-3 px-4 text-gray-400 text-xs">${t.region}</td>
+                    <td class="py-3 px-4 font-mono">${t.record}</td>
+                    <td class="py-3 px-4 font-mono text-right font-bold text-green-400">${t.netEM > 0 ? '+' : ''}${t.netEM}</td>
+                    <td class="py-3 px-4 font-mono text-right">${t.adjO}</td>
+                    <td class="py-3 px-4 font-mono text-right">${t.adjD}</td>
+                    <td class="py-3 px-4 font-mono text-right text-gray-400">${t.tempo}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function populateSelects() {
+            const selectA = document.getElementById('teamSelectA');
+            const selectB = document.getElementById('teamSelectB');
+            selectA.innerHTML = '';
+            selectB.innerHTML = '';
+            
+            teamsData.forEach((t, index) => {
+                selectA.innerHTML += `<option value="${index}">${t.name} (Rank #${t.rank})</option>`;
+                selectB.innerHTML += `<option value="${index == 0 ? 1 : index}">${t.name} (Rank #${t.rank})</option>`;
+            });
+            if(teamsData.length > 1) selectB.selectedIndex = 1;
+        }
+
+        function filterRegion(region) {
+            if(region === 'ALL') {
+                renderTable(teamsData);
+            } else {
+                const filtered = teamsData.filter(t => t.region === region);
+                renderTable(filtered);
+            }
+        }
+
+        function filterTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = teamsData.filter(t => t.name.toLowerCase().includes(query));
+            renderTable(filtered);
+        }
+
+        let sortDirection = false;
+        function sortTable(column) {
+            sortDirection = !sortDirection;
+            teamsData.sort((a, b) => {
+                let valA = a[column];
+                let valB = b[column];
+                if (typeof valA === 'string') {
+                    return sortDirection ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+                return sortDirection ? valA - valB : valB - valA;
+            });
+            renderTable(teamsData);
+        }
+
+        function simulateMatchup() {
+            const idxA = document.getElementById('teamSelectA').value;
+            const idxB = document.getElementById('teamSelectB').value;
+            const teamA = teamsData[idxA];
+            const teamB = teamsData[idxB];
+
+            if(idxA === idxB) {
+                alert("Please select two different teams for the simulation.");
+                return;
+            }
+
+            const avgTempo = (teamA.tempo + teamB.tempo) / 2;
+            const scoreA = Math.round((teamA.adjO * teamB.adjD / 100) * (avgTempo / 100));
+            const scoreB = Math.round((teamB.adjO * teamA.adjD / 100) * (avgTempo / 100));
+            
+            const diff = teamA.netEM - teamB.netEM;
+            const winProbA = (1 / (1 + Math.pow(10, -diff / 15)) * 100).toFixed(1);
+            const winProbB = (100 - winProbA).toFixed(1);
+
+            const resDiv = document.getElementById('simulationResult');
+            resDiv.classList.remove('hidden');
+            resDiv.innerHTML = `
+                <h3 class="text-lg font-bold text-blue-400 mb-2">Neutral Court Simulation</h3>
+                <div class="flex justify-around items-center my-4">
+                    <div class="text-right w-1/3">
+                        <div class="text-xl font-bold">${teamA.name}</div>
+                        <div class="text-3xl font-extrabold text-green-400 mt-1">${scoreA}</div>
+                        <div class="text-xs text-gray-400 mt-1">${winProbA}% Win Prob</div>
+                    </div>
+                    <div class="text-gray-500 font-mono text-lg">VS</div>
+                    <div class="text-left w-1/3">
+                        <div class="text-xl font-bold">${teamB.name}</div>
+                        <div class="text-3xl font-extrabold text-green-400 mt-1">${scoreB}</div>
+                        <div class="text-xs text-gray-400 mt-1">${winProbB}% Win Prob</div>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-400 mt-4">Projected Game Pace (Possessions): <span class="text-white font-mono">${avgTempo.toFixed(1)}</span></p>
+            `;
+        }
+
+        // Initialize application on page load
+        loadLiveTrackerData();
+    </script>
+</body>
+</html>
