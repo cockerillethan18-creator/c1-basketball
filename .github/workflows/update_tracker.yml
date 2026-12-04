@@ -1,0 +1,30 @@
+name: Auto-Update C1-Pom Ratings
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run C1 Analytics Engine
+        run: python c1_engine.py
+
+      - name: Commit and Push Fresh JSON Data
+        run: |
+          git config --global user.name "C1-Pom Bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add c1_ratings_live.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update C1-Pom ratings data [skip ci]" && git push)
