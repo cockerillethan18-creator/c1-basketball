@@ -18,7 +18,7 @@ def run_c1_engine():
         { "rank": 12, "name": "Mount Michael Benedictine", "region": "East", "record": "15-10", "netEM": 9.4, "adjO": 99.1, "adjD": 89.7, "tempo": 58.2 },
         { "rank": 13, "name": "Cozad", "region": "West", "record": "17-9", "netEM": 8.2, "adjO": 98.4, "adjD": 90.2, "tempo": 61.0 },
         { "rank": 14, "name": "Malcolm", "region": "East", "record": "15-10", "netEM": 7.1, "adjO": 97.9, "adjD": 90.8, "tempo": 62.4 },
-        { "rank": 15, "name": "Pierce", "region": "East", "record": "14-11", "netEM": 5.5, "adjO": 96.5, "adjD": 91.0, tempo: 59.5 },
+        { "rank": 15, "name": "Pierce", "region": "East", "record": "14-11", "netEM": 5.5, "adjO": 96.5, "adjD": 91.0, "tempo": 59.5 },
         { "rank": 16, "name": "Bridgeport", "region": "West", "record": "15-11", "netEM": 4.8, "adjO": 95.8, "adjD": 91.0, "tempo": 61.2 },
         { "rank": 17, "name": "Lincoln Lutheran", "region": "East", "record": "13-12", "netEM": 4.1, "adjO": 95.2, "adjD": 91.1, "tempo": 59.0 },
         { "rank": 18, "name": "Syracuse", "region": "East", "record": "14-12", "netEM": 3.5, "adjO": 94.7, "adjD": 91.2, "tempo": 60.4 },
